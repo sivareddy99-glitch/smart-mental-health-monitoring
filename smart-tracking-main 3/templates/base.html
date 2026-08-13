@@ -1,0 +1,554 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{% block title %}MindTrack{% endblock %}</title>
+
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.css" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Inter:wght@300;400;500;600&display=swap" rel="stylesheet">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+
+    <style>
+        :root {
+            --sage:        #4DA6A0;
+            --sage-dark:   #2D7D78;
+            --sage-light:  #E8F5F4;
+            --sage-pale:   #F2FAF9;
+            --lavender:    #7C6FC5;
+            --amber:       #E8A94A;
+            --rose:        #E07070;
+            --forest:      #1A3332;
+            --sand:        #F5F3EE;
+            --white:       #FFFFFF;
+            --text:        #1C2B2A;
+            --muted:       #6B8685;
+            --border:      #DDE9E8;
+            --sidebar-w:   258px;
+
+            /* Bootstrap-compat aliases */
+            --primary:       var(--sage);
+            --primary-dark:  var(--sage-dark);
+            --secondary:     var(--lavender);
+            --success:       #3BAD7A;
+            --warning:       var(--amber);
+            --danger:        var(--rose);
+            --bg:            var(--sand);
+            --card-bg:       var(--white);
+            --text-muted:    var(--muted);
+            --line:          var(--border);
+            --primary-rgb:   77,166,160;
+            --secondary-rgb: 124,111,197;
+            --success-rgb:   59,173,122;
+            --warning-rgb:   232,169,74;
+            --danger-rgb:    224,112,112;
+        }
+
+        *, *::before, *::after { box-sizing: border-box; }
+
+        body {
+            font-family: 'Inter', sans-serif;
+            background: var(--sand);
+            color: var(--text);
+            min-height: 100vh;
+        }
+
+        h1,h2,h3,h4,h5,h6 {
+            font-family: 'Plus Jakarta Sans', sans-serif;
+        }
+
+        /* ── Sidebar ─────────────────────────────── */
+        .sidebar {
+            position: fixed;
+            top: 0; left: 0;
+            width: var(--sidebar-w);
+            height: 100vh;
+            background: var(--forest);
+            display: flex;
+            flex-direction: column;
+            z-index: 1000;
+            overflow: hidden;
+        }
+
+        .sidebar::after {
+            content: '';
+            position: absolute;
+            bottom: -50px; right: -50px;
+            width: 180px; height: 180px;
+            background: radial-gradient(circle, rgba(77,166,160,0.2) 0%, transparent 70%);
+            border-radius: 50%;
+            pointer-events: none;
+        }
+
+        .sidebar-brand {
+            padding: 26px 22px 20px;
+            border-bottom: 1px solid rgba(255,255,255,0.08);
+            display: flex;
+            align-items: center;
+            gap: 13px;
+        }
+
+        .brand-icon {
+            width: 42px; height: 42px;
+            background: linear-gradient(135deg, var(--sage) 0%, #3ecfbd 100%);
+            border-radius: 12px;
+            display: grid;
+            place-items: center;
+            font-size: 1.25rem;
+            flex-shrink: 0;
+            box-shadow: 0 4px 14px rgba(77,166,160,0.45);
+        }
+
+        .brand-text .brand-name {
+            font-family: 'Plus Jakarta Sans', sans-serif;
+            font-weight: 800;
+            font-size: 1.1rem;
+            color: #fff;
+            line-height: 1;
+            margin: 0 0 3px;
+        }
+
+        .brand-text .brand-sub {
+            font-size: 0.68rem;
+            color: rgba(255,255,255,0.4);
+            letter-spacing: 0.07em;
+            text-transform: uppercase;
+            margin: 0;
+        }
+
+        .sidebar-nav {
+            padding: 18px 12px;
+            flex: 1;
+            overflow-y: auto;
+        }
+
+        .nav-section-label {
+            font-size: 0.66rem;
+            font-weight: 700;
+            letter-spacing: 0.1em;
+            text-transform: uppercase;
+            color: rgba(255,255,255,0.3);
+            padding: 10px 10px 4px;
+        }
+
+        .sidebar-nav a {
+            display: flex;
+            align-items: center;
+            gap: 11px;
+            padding: 10px 12px;
+            color: rgba(255,255,255,0.58);
+            text-decoration: none;
+            font-family: 'Plus Jakarta Sans', sans-serif;
+            font-weight: 600;
+            font-size: 0.88rem;
+            border-radius: 10px;
+            margin-bottom: 2px;
+            transition: background 0.15s, color 0.15s;
+        }
+
+        .sidebar-nav a i {
+            font-size: 1rem;
+            width: 20px;
+            text-align: center;
+            flex-shrink: 0;
+        }
+
+        .sidebar-nav a:hover {
+            background: rgba(255,255,255,0.08);
+            color: rgba(255,255,255,0.9);
+        }
+
+        .sidebar-nav a.active {
+            background: rgba(77,166,160,0.2);
+            color: #80DAD5;
+            box-shadow: inset 0 0 0 1px rgba(77,166,160,0.28);
+        }
+
+        .sidebar-nav a.active i { color: var(--sage); }
+
+        .sidebar-user {
+            padding: 14px 18px;
+            border-top: 1px solid rgba(255,255,255,0.08);
+            position: relative;
+            z-index: 1;
+        }
+
+        .user-row {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .user-avatar {
+            width: 34px; height: 34px;
+            background: linear-gradient(135deg, var(--sage), var(--sage-dark));
+            border-radius: 50%;
+            display: grid;
+            place-items: center;
+            font-family: 'Plus Jakarta Sans', sans-serif;
+            font-weight: 800;
+            font-size: 0.85rem;
+            color: white;
+            flex-shrink: 0;
+        }
+
+        .user-info { min-width: 0; flex: 1; }
+        .user-name {
+            font-family: 'Plus Jakarta Sans', sans-serif;
+            font-weight: 700;
+            font-size: 0.83rem;
+            color: white;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            line-height: 1.2;
+        }
+
+        .user-email {
+            font-size: 0.7rem;
+            color: rgba(255,255,255,0.38);
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+
+        .logout-btn {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            margin-top: 10px;
+            padding: 6px 12px;
+            border-radius: 8px;
+            background: rgba(255,255,255,0.08);
+            color: rgba(255,255,255,0.6);
+            font-size: 0.78rem;
+            font-weight: 600;
+            text-decoration: none;
+            border: none;
+            transition: background 0.15s, color 0.15s;
+        }
+
+        .logout-btn:hover {
+            background: rgba(255,255,255,0.15);
+            color: white;
+        }
+
+        /* ── Main content ────────────────────────── */
+        .main-content {
+            margin-left: var(--sidebar-w);
+            min-height: 100vh;
+            padding: 34px 38px;
+        }
+
+        /* ── Cards ───────────────────────────────── */
+        .card {
+            border: 1px solid var(--border);
+            border-radius: 18px;
+            box-shadow: 0 1px 6px rgba(28,43,42,0.05), 0 4px 20px rgba(28,43,42,0.04);
+            background: var(--white);
+            transition: box-shadow 0.2s;
+        }
+
+        .card:hover {
+            box-shadow: 0 2px 14px rgba(28,43,42,0.08), 0 8px 40px rgba(28,43,42,0.06);
+        }
+
+        .card-header {
+            border-radius: 18px 18px 0 0 !important;
+            border-bottom: 1px solid var(--border);
+            font-family: 'Plus Jakarta Sans', sans-serif;
+            font-weight: 700;
+            font-size: 0.93rem;
+            padding: 15px 22px;
+            background: var(--white);
+        }
+
+        /* ── Stat cards ──────────────────────────── */
+        .stat-card {
+            border-radius: 18px;
+            padding: 22px;
+            color: white;
+            position: relative;
+            overflow: hidden;
+            height: 100%;
+            border: none;
+        }
+
+        .stat-card::before {
+            content: '';
+            position: absolute;
+            top: -24px; right: -24px;
+            width: 88px; height: 88px;
+            background: rgba(255,255,255,0.12);
+            border-radius: 50%;
+        }
+
+        .stat-card::after {
+            content: '';
+            position: absolute;
+            bottom: -30px; right: 28px;
+            width: 55px; height: 55px;
+            background: rgba(255,255,255,0.07);
+            border-radius: 50%;
+        }
+
+        .stat-card .icon { font-size: 1.9rem; opacity: 0.9; }
+        .stat-card .value {
+            font-family: 'Plus Jakarta Sans', sans-serif;
+            font-size: 2rem;
+            font-weight: 800;
+            line-height: 1;
+            margin: 8px 0 5px;
+        }
+        .stat-card .label { font-size: 0.78rem; opacity: 0.85; font-weight: 500; }
+
+        .stat-sage     { background: linear-gradient(135deg, #4DA6A0 0%, #2D7D78 100%); }
+        .stat-lavender { background: linear-gradient(135deg, #7C6FC5 0%, #5A4FB0 100%); }
+        .stat-amber    { background: linear-gradient(135deg, #E8A94A 0%, #C98530 100%); }
+        .stat-rose     { background: linear-gradient(135deg, #E07070 0%, #C04040 100%); }
+        .stat-forest   { background: linear-gradient(135deg, #3D7A6A 0%, #1A5545 100%); }
+
+        /* ── Risk badges ─────────────────────────── */
+        .stress-badge-Low    { background: #D6F0EB; color: #1A6655; border-radius: 6px; padding: 3px 10px; font-weight: 700; font-size: 0.78rem; }
+        .stress-badge-Medium { background: #FDF2DC; color: #8C6200; border-radius: 6px; padding: 3px 10px; font-weight: 700; font-size: 0.78rem; }
+        .stress-badge-High   { background: #FCE8E8; color: #8C2020; border-radius: 6px; padding: 3px 10px; font-weight: 700; font-size: 0.78rem; }
+
+        /* ── Forms ───────────────────────────────── */
+        .form-control, .form-select {
+            border-radius: 10px;
+            border: 1.5px solid var(--border);
+            padding: 10px 14px;
+            font-family: 'Inter', sans-serif;
+            font-size: 0.92rem;
+            background: #FAFCFC;
+            transition: border-color 0.18s, box-shadow 0.18s;
+        }
+
+        .form-control:focus, .form-select:focus {
+            border-color: var(--sage);
+            box-shadow: 0 0 0 3px rgba(77,166,160,0.15);
+            background: var(--white);
+            outline: none;
+        }
+
+        .form-label {
+            font-family: 'Plus Jakarta Sans', sans-serif;
+            font-weight: 600;
+            font-size: 0.87rem;
+            color: var(--text);
+            margin-bottom: 6px;
+        }
+
+        /* ── Buttons ─────────────────────────────── */
+        .btn-primary {
+            background: linear-gradient(135deg, var(--sage) 0%, var(--sage-dark) 100%);
+            border: none;
+            border-radius: 10px;
+            font-family: 'Plus Jakarta Sans', sans-serif;
+            font-weight: 700;
+            padding: 10px 26px;
+            color: white;
+            transition: transform 0.15s, box-shadow 0.15s, filter 0.15s;
+        }
+
+        .btn-primary:hover, .btn-primary:focus {
+            transform: translateY(-1px);
+            box-shadow: 0 6px 20px rgba(77,166,160,0.38);
+            filter: brightness(1.06);
+            background: linear-gradient(135deg, var(--sage) 0%, var(--sage-dark) 100%);
+            color: white;
+        }
+
+        .btn-outline-primary {
+            border: 1.5px solid var(--sage);
+            color: var(--sage);
+            border-radius: 10px;
+            font-family: 'Plus Jakarta Sans', sans-serif;
+            font-weight: 700;
+        }
+
+        .btn-outline-primary:hover {
+            background: var(--sage);
+            border-color: var(--sage);
+            color: white;
+        }
+
+        /* ── Alerts ──────────────────────────────── */
+        .alert {
+            border: none;
+            border-radius: 12px;
+            font-size: 0.88rem;
+            font-weight: 500;
+        }
+
+        .alert-success { background: #D6F0EB; color: #1A6655; }
+        .alert-danger  { background: #FCE8E8; color: #8C2020; }
+        .alert-warning { background: #FDF2DC; color: #8C6200; }
+        .alert-info    { background: var(--sage-light); color: var(--sage-dark); }
+
+        /* ── Recommendations ─────────────────────── */
+        .recommendation-item {
+            background: var(--sage-pale);
+            border-left: 3px solid var(--sage);
+            border-radius: 0 10px 10px 0;
+            padding: 12px 16px;
+            margin-bottom: 10px;
+            font-weight: 500;
+            font-size: 0.88rem;
+            line-height: 1.6;
+            color: var(--text);
+        }
+
+        /* ── Tables ──────────────────────────────── */
+        .table { border-radius: 12px; overflow: hidden; font-size: 0.87rem; }
+        .table thead th {
+            background: var(--sage-pale);
+            font-family: 'Plus Jakarta Sans', sans-serif;
+            font-weight: 700;
+            border: none;
+            color: var(--text);
+            font-size: 0.8rem;
+            letter-spacing: 0.02em;
+            padding: 12px 14px;
+        }
+        .table tbody td { vertical-align: middle; border-color: #EEF4F4; color: var(--text); padding: 11px 14px; }
+        .table-hover tbody tr:hover td { background: var(--sage-pale); }
+
+        /* ── Page header ─────────────────────────── */
+        .page-header { margin-bottom: 28px; }
+        .page-header h2 {
+            font-weight: 800;
+            font-size: 1.6rem;
+            color: var(--text);
+            margin: 0 0 4px;
+        }
+        .page-header p { color: var(--muted); margin: 0; font-size: 0.88rem; }
+
+        /* ── Disclaimer banner ───────────────────── */
+        .disclaimer-bar {
+            display: flex;
+            align-items: flex-start;
+            gap: 9px;
+            background: var(--sage-light);
+            border: 1px solid rgba(77,166,160,0.22);
+            border-radius: 10px;
+            padding: 10px 16px;
+            font-size: 0.77rem;
+            color: var(--sage-dark);
+            margin-bottom: 24px;
+            line-height: 1.55;
+        }
+
+        .disclaimer-bar i { flex-shrink: 0; margin-top: 1px; }
+
+        /* ── Sliders ─────────────────────────────── */
+        .form-range::-webkit-slider-thumb { background: var(--sage); }
+        .form-range::-moz-range-thumb     { background: var(--sage); border: none; }
+
+        /* ── Pagination ──────────────────────────── */
+        .pagination .page-link {
+            border-color: var(--border);
+            color: var(--sage);
+            border-radius: 8px;
+            margin: 0 2px;
+            font-size: 0.85rem;
+        }
+        .pagination .page-item.active .page-link { background: var(--sage); border-color: var(--sage); color: white; }
+        .pagination .page-link:hover { background: var(--sage-light); border-color: var(--sage); }
+        .pagination .page-item.disabled .page-link { color: var(--muted); }
+
+        /* ── Responsive ──────────────────────────── */
+        @media (max-width: 768px) {
+            .sidebar { display: none; }
+            .main-content { margin-left: 0; padding: 16px; }
+        }
+    </style>
+
+    {% block extra_head %}{% endblock %}
+</head>
+<body>
+
+{% if user.is_authenticated %}
+<div class="sidebar">
+    <div class="sidebar-brand">
+        <div class="brand-icon">🧠</div>
+        <div class="brand-text">
+            <p class="brand-name">MindTrack</p>
+            <p class="brand-sub">Wellness Monitor</p>
+        </div>
+    </div>
+
+    <nav class="sidebar-nav">
+        <div class="nav-section-label">Menu</div>
+        <a href="{% url 'dashboard' %}" class="{% if request.resolver_match.url_name == 'dashboard' %}active{% endif %}">
+            <i class="bi bi-house-heart"></i> Dashboard
+        </a>
+        <a href="{% url 'mood_entry' %}" class="{% if request.resolver_match.url_name == 'mood_entry' %}active{% endif %}">
+            <i class="bi bi-plus-circle"></i> Log Today
+        </a>
+        <a href="{% url 'history' %}" class="{% if request.resolver_match.url_name == 'history' %}active{% endif %}">
+            <i class="bi bi-clock-history"></i> History
+        </a>
+        <a href="{% url 'weekly_summary' %}" class="{% if request.resolver_match.url_name == 'weekly_summary' %}active{% endif %}">
+            <i class="bi bi-bar-chart-line"></i> Weekly Report
+        </a>
+        {% if user.is_staff %}
+        <div class="nav-section-label" style="margin-top:8px;">Admin</div>
+        <a href="/admin/">
+            <i class="bi bi-shield-check"></i> Admin Panel
+        </a>
+        {% endif %}
+    </nav>
+
+    <div class="sidebar-user">
+        <div class="user-row">
+            <div class="user-avatar">{{ user.get_full_name|default:user.username|slice:":1"|upper }}</div>
+            <div class="user-info">
+                <div class="user-name">{{ user.get_full_name|default:user.username }}</div>
+                <div class="user-email">{{ user.email }}</div>
+            </div>
+        </div>
+        <a href="{% url 'logout' %}" class="logout-btn">
+            <i class="bi bi-box-arrow-right"></i> Sign out
+        </a>
+    </div>
+</div>
+
+<div class="main-content">
+{% else %}
+<div class="container">
+{% endif %}
+
+    {% if messages %}
+    <div class="mb-3">
+        {% for msg in messages %}
+        <div class="alert alert-{{ msg.tags }} alert-dismissible fade show" role="alert">
+            {{ msg }}
+            <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+        </div>
+        {% endfor %}
+    </div>
+    {% endif %}
+
+    {% if user.is_authenticated %}
+    <div class="disclaimer-bar">
+        <i class="bi bi-shield-check"></i>
+        MindTrack is a self-tracking wellness tool, not a medical or diagnostic device.
+        Scores are estimates based on your own answers — not a clinical assessment.
+        If you're struggling, please speak with a doctor or a trusted person.
+    </div>
+    {% endif %}
+
+    {% block content %}{% endblock %}
+
+{% if user.is_authenticated %}
+</div>
+{% else %}
+</div>
+{% endif %}
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+{% block extra_scripts %}{% endblock %}
+</body>
+</html>
